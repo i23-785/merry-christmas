@@ -686,6 +686,71 @@ body.chooseReturn :is(#homefilm,#actions,#utils,#bar,#labels,#note),body.clean #
 </svg>
 <strong>Noël</strong><span id="waitFor">✦  FOR 茗阁 · WINTER GIFT FROM 785  ✦</span><span id="loading">正在唤醒冬夜星光与极光八音盒</span><div class="waitBar"></div></div></div>
 <script type="module">
+// Optional one-time gift receipt. Only a public Web3Forms form identifier belongs here.
+const offerGiftReceipt = (() => {
+ const accessKey = '15675cf4-eec4-4267-99ea-87259784653a';
+ let offered = false;
+ function system({userAgent: ua, platform, maxTouchPoints}) {
+   if (/iPad/.test(ua) || (platform === 'MacIntel' && maxTouchPoints > 1)) return 'iPadOS';
+   if (/iPhone|iPod/.test(ua)) return 'iOS';
+   if (/Android/.test(ua)) return 'Android';
+   if (/Windows/.test(ua)) return 'Windows';
+   if (/Macintosh|Mac OS X/.test(ua)) return 'macOS';
+   return /Linux/.test(ua) ? 'Linux' : '其他';
+ }
+ return action => {
+   if (!accessKey || offered) return;
+   offered = true;
+   const host = document.createElement('aside');
+   host.style.cssText = 'position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(334px,92vw);z-index:2147483646;pointer-events:auto';
+   const root = host.attachShadow({mode:'open'});
+   root.innerHTML = `<style>
+     section{background:#082522f7;color:#fff3d6;border:1px solid #b69c68;border-radius:18px;padding:15px 18px;box-shadow:0 8px 30px #0005;font:14px/1.6 system-ui;text-align:left;letter-spacing:normal}
+     strong{font:600 17px serif;color:#ffe2a6}
+     p{margin:7px 0 12px;font-size:13px}
+     footer{display:flex;gap:10px}
+     button{flex:1;border:1px solid #b69c68;border-radius:24px;color:inherit;background:none;font:14px system-ui;min-height:42px;cursor:pointer}
+     button:last-child{background:#ffe2a6;color:#082522}
+     button:disabled{opacity:.65}
+     </style><section aria-label="礼物回执"><strong>✧ 给 785 捎个回音？</strong>
+     <p role="status"></p><footer><button>跳过</button><button>发送回执</button></footer></section>`;
+   const [skip, send] = root.querySelectorAll('button');
+   const note = root.querySelector('p');
+   const os = system(navigator);
+   note.textContent = '通过 Web3Forms 给 785 发一封邮件，告诉对方你已'+action+'，附上时间和系统（'+os+'）。跳过也能继续体验。';
+   for(const type of ['pointerdown','pointerup','click','touchstart','touchend','keydown']) host.addEventListener(type,e=>e.stopPropagation());
+   document.body.append(host);
+   const dismiss = () => host.remove();
+   const timer = setTimeout(dismiss,20000);
+   skip.onclick = dismiss;
+   send.onclick = async () => {
+     if(send.disabled || !host.isConnected) return;
+     clearTimeout(timer);
+     skip.disabled = send.disabled = true;
+     note.textContent = '正在寄出回音…';
+     const controller = new AbortController();
+     const timeout = setTimeout(()=>controller.abort(),10000);
+     try {
+       const time = new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
+       const response = await fetch('https://api.web3forms.com/submit',{
+         method:'POST',credentials:'omit',signal:controller.signal,
+         headers:{'Content-Type':'application/json',Accept:'application/json'},
+         body:JSON.stringify({access_key:accessKey,subject:'圣诞礼物回执 · '+os,from_name:'冬夜邮局',message:'已'+action+'\n操作系统（估计） '+os+'\n回执时间（北京时间） '+time})
+       });
+       if(!response.ok || !(await response.json()).success) throw Error();
+       root.querySelector('footer').hidden=true;
+       root.querySelector('footer').style.display='none';
+       note.textContent='回音已寄出，圣诞快乐！';
+       setTimeout(dismiss,2300);
+     } catch {
+       note.textContent='暂时无法确认是否寄出。可以跳过，继续体验。';
+       skip.disabled=send.disabled=false;
+       send.textContent='重试';
+     } finally { clearTimeout(timeout); }
+   };
+ };
+})();
+
 const GIFT_CONFIG = {
   // ✦ 只改这里即可。文字放在引号内。信件可用反引号直接换行。
   recipientName: "茗阁",
@@ -4593,7 +4658,7 @@ function openLetter(i){
 }
 function unseal(){
  if(active<0||$('env').hidden||unsealing)return;
- unsealing=true;
+ unsealing=true;setTimeout(()=>offerGiftReceipt('拆开来信'),700);
  if(active<3){
   const firstRead=!read.has(active);
   read.add(active);refresh();
@@ -4997,7 +5062,7 @@ function windUp(fromDrag=false){
  if(stage!=='sleep')return;
  trackFocus(keyGem,1.42);
  const byDrag=fromDrag===true;
- keyDrag=null;stage='winding';age=byDrag?.28:0;last=performance.now();$('start').hidden=true;
+ keyDrag=null;stage='winding';setTimeout(()=>offerGiftReceipt('唤醒八音盒'),1400);age=byDrag?.28:0;last=performance.now();$('start').hidden=true;
  try{
  audioStart();
  const ticks=byDrag?4:9;
