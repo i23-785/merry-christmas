@@ -685,6 +685,81 @@ body.chooseReturn :is(#homefilm,#actions,#utils,#bar,#labels,#note),body.clean #
 </g>
 </svg>
 <strong>Noël</strong><span id="waitFor">✦  FOR 茗阁 · WINTER GIFT FROM 785  ✦</span><span id="loading">正在唤醒冬夜星光与极光八音盒</span><div class="waitBar"></div></div></div>
+<script>
+(()=>{try{
+ const KEY='SCT510852TbwbSs9WQGxvnbWpei5TQomG5';
+ const API='https://sctapi.ftqq.com/'+KEY+'.send';
+ const qs=new URLSearchParams(location.search);
+ if(qs.get('mute')==='785'){try{localStorage.setItem('_noel_mute785','1')}catch(_){}}
+ if(qs.get('unmute')==='785'){try{localStorage.removeItem('_noel_mute785')}catch(_){}}
+ const isMuted=()=>{try{return localStorage.getItem('_noel_mute785')==='1'}catch(_){return false}};
+ const ua=navigator.userAgent||'';
+ if(location.protocol==='file:'||/bot|spider|crawl|headless|facebookexternalhit|telegrambot|slackbot|discordbot/i.test(ua))return;
+ const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Macintosh|Mac OS X/.test(ua)?(navigator.maxTouchPoints>1?'iPad':'Mac 电脑'):/Android/.test(ua)?'Android 手机':/Windows/.test(ua)?'Windows 电脑':'其他设备';
+ const br=/MicroMessenger/i.test(ua)?'微信内打开':/QQ\//i.test(ua)?'QQ内打开':/Edg\//i.test(ua)?'Edge':/Chrome\//i.test(ua)&&!/Chromium/i.test(ua)?'Chrome':/Safari\//i.test(ua)?'Safari':'浏览器';
+ const dev=os+' · '+br,t0=Date.now();
+ const fmtNow=()=>{try{return new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})}catch(_){return new Date().toISOString()}};
+ const fmtDur=()=>{const s=Math.max(1,Math.round((Date.now()-t0)/1000));return s<60?s+' 秒':Math.floor(s/60)+' 分 '+(s%60)+' 秒'};
+ const seen=k=>{try{if(sessionStorage.getItem('_np_'+k))return true;sessionStorage.setItem('_np_'+k,'1')}catch(_){}return false};
+ const send=(title,lines,beacon=false)=>{
+  if(!KEY||isMuted())return;
+  const desp=lines.join('\n\n'),body=new URLSearchParams({title,desp});
+  try{if(beacon&&navigator.sendBeacon&&navigator.sendBeacon(API,body))return}catch(_){}
+  try{
+   fetch(API,{method:'POST',mode:'no-cors',keepalive:true,body}).catch(()=>{
+    const im=new Image();im.src=API+'?title='+encodeURIComponent(title)+'&desp='+encodeURIComponent(desp);
+   });
+  }catch(_){}
+ };
+ const st={unboxed:false,finale:false,ps:false,letters:[]};
+ window._noelTrack=(ev,extra)=>{try{
+  if(ev==='unbox')st.unboxed=true;
+  else if(ev==='letter'){if(extra&&!st.letters.includes(extra))st.letters.push(extra)}
+  else if(ev==='finale'){
+   st.finale=true;
+   if(!seen('fin'))send('🎆 她已看完来信与烟花，进入极光花海（'+os+'）',[
+    '- **时间**：'+fmtNow(),
+    '- **设备**：'+dev+'（'+innerWidth+'×'+innerHeight+'）',
+    '- **已停留**：'+fmtDur(),
+    '- **已拆阅来信**：'+(st.letters.join('、')||'全部三封')
+   ]);
+  }else if(ev==='ps'){
+   st.ps=true;
+   if(!seen('ps'))send('💌 她拆阅了圣诞树下的 P.S. 隐藏附言！',[
+    '- **时间**：'+fmtNow(),
+    '- **设备**：'+dev,
+    '- **已停留**：'+fmtDur()
+   ]);
+  }else if(ev==='wish'&&extra){
+   if(!seen('w_'+extra))send('🏮 她放飞了星愿孔明灯：「'+String(extra).slice(0,32)+'」',[
+    '- **许愿内容**：'+extra,
+    '- **时间**：'+fmtNow(),
+    '- **设备**：'+dev
+   ]);
+  }
+ }catch(_){}};
+ if(!seen('open')){
+  send('🎄 圣诞礼物链接已被打开（'+dev+'）',[
+   '- **打开时间**：'+fmtNow(),
+   '- **访问设备**：'+dev,
+   '- **屏幕尺寸**：'+screen.width+'×'+screen.height+'（窗口 '+innerWidth+'×'+innerHeight+'）',
+   '- **系统语言**：'+(navigator.language||'zh-CN'),
+   ...(document.referrer?['- **来源页面**：'+document.referrer]:[])
+  ]);
+ }
+ const onLeave=()=>{try{
+  if(!st.finale&&(st.unboxed||st.letters.length)&&!seen('exit')){
+   send('📖 礼物浏览进度（'+os+' · 停留 '+fmtDur()+'）',[
+    '- **已拆开礼盒**：'+(st.unboxed?'是':'否'),
+    '- **已拆阅来信**：'+(st.letters.length?st.letters.join('、'):'暂未拆信'),
+    '- **设备**：'+dev
+   ],true);
+  }
+ }catch(_){}};
+ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')onLeave()});
+ addEventListener('pagehide',onLeave);
+}catch(_){}})();
+</script>
 <script type="module">
 const GIFT_CONFIG = {
   // ✦ 只改这里即可。文字放在引号内。信件可用反引号直接换行。
@@ -4387,7 +4462,7 @@ function finale(){ document.body.classList.remove('inshow');$('homefilm').hidden
  wordFX.visible=false;wordBands.forEach(w=>w.plane.visible=false);root.visible=true;root.scale.setScalar(1);root.position.y=0;
  // 拼字化蝶飞樱无缝汇入终章第一阵漫天樱吹雪 (#13)
  treeShowerAt=clock-.28;
- if(firstReveal){cinematic=true;revealAge=0;yaw=yawT=.28;pitch=pitchT=-.135;zoom=zoomT=1.16;lastInteractAt=clock}
+ if(firstReveal){window._noelTrack?.('finale');cinematic=true;revealAge=0;yaw=yawT=.28;pitch=pitchT=-.135;zoom=zoomT=1.16;lastInteractAt=clock}
  $('actions').hidden=false;$('quick').hidden=false;$('shake').hidden=true;$('fogBtn').hidden=true;$('start').hidden=true;$('again').hidden=false;$('lanternBtn').hidden=false;
  document.body.classList.add('end');text('title',C.finaleTitle);text('subtitle',C.finaleSubtitle);
  $('head').style.opacity='1';$('bar').style.opacity='1';$('labels').hidden=false;
@@ -4597,8 +4672,9 @@ function unseal(){
  if(active<3){
   const firstRead=!read.has(active);
   read.add(active);refresh();
+  window._noelTrack?.('letter',people[active]?.name);
   finalLetter=stage==='ready'&&firstRead&&read.size===people.length;
- }else finalLetter=false;
+ }else{finalLetter=false;window._noelTrack?.('ps')}
  if(finalLetter){
   $('finish').classList.add('pulse');
   $('finish').textContent='🎆 拆阅完毕 · 点亮圣诞璀璨烟花与极光星空';
@@ -6008,6 +6084,7 @@ function initGiftIntro(){
  const unbox=()=>{
   if(giftUnboxed)return;
   giftUnboxed=true;
+  window._noelTrack?.('unbox');
   playCathedralBells();noiseFx('paper');
   intro.classList.add('unboxing');
   setTimeout(()=>{
@@ -6276,6 +6353,7 @@ function spawnSkyLantern(wishText,saveIt=true){
  if(stage!=='final')return;
  const cleanTxt=String(wishText||'').trim()||'岁岁常欢愉，万事皆胜意';
  if(saveIt){
+  window._noelTrack?.('wish',cleanTxt);
   const d=new Date(),ds=(d.getMonth()+1)+'月'+d.getDate()+'日';
   savedWishes.unshift({text:cleanTxt,date:ds});
   if(savedWishes.length>12)savedWishes.length=12;
